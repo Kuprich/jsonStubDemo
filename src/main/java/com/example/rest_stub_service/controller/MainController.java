@@ -2,7 +2,11 @@ package com.example.rest_stub_service.controller;
 
 
 import com.example.rest_stub_service.service.JsonService;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,24 +18,47 @@ public class MainController {
     JsonService jsonService;
 
 
-
     @PostMapping("/processJson")
     public ResponseEntity<String> processJson(@RequestBody String json,
-                                              @RequestParam(required = false, defaultValue = "96") Integer age) {
+                                              @RequestParam(required = false, defaultValue = "96") Integer age) throws InterruptedException {
+        try {
 
-        String result = jsonService.changeAgeWithRegex(json, age);
+            String result = jsonService.changeAgeWithRegex(json, age);
+            return ResponseEntity.ok(result);
 
-        return ResponseEntity.ok(result);
+        } catch (RuntimeException e) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("{\"error\": \"" + e.getMessage() + "\"}");
+        }
     }
 
     @PostMapping("/setDelay")
-    public ResponseEntity<String> setDelay(@RequestParam int delayMs) {
+    public ResponseEntity<String> setDelay(
+            @Min(value = 0) @RequestParam int delayMs) {
 
-        String result = jsonService.setDelay(delayMs)
-                ? "Delay successfully changed to value: " + delayMs + " ms"
-                : "Invalid delay value";
+        jsonService.setDelay(delayMs);
+        return ResponseEntity.ok("Delay successfully changed to value: " + delayMs + "ms");
+    }
 
-        return ResponseEntity.ok(result);
+    @PostMapping("/setErrorRate")
+    public ResponseEntity<String> setErrorRate(
+            @RequestParam @DecimalMin("0.0") @DecimalMax("1.0") double errorRate) {
+
+        jsonService.setErrorRate(errorRate);
+        return ResponseEntity.ok("Error rate set to " + errorRate);
+    }
+
+    @GetMapping("/showParams")
+    public ResponseEntity<String> showParams() {
+        return ResponseEntity.ok(jsonService.getParams());
+    }
+
+    @PostMapping("/reset")
+    public ResponseEntity<String> reset() {
+
+        jsonService.reset();
+        return ResponseEntity.ok(jsonService.getParams());
     }
 
 }
