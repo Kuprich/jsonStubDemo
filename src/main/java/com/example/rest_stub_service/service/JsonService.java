@@ -1,22 +1,31 @@
 package com.example.rest_stub_service.service;
 
 
+import com.example.rest_stub_service.model.Person;
 import lombok.Getter;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 @Getter
 public class JsonService {
 
+    @Autowired
+    private KafkaProducerService kafkaProducerService;
+
     private static volatile int delayMs = 0;
     private static volatile double errorRate = 0.0;
 
-    public String changeAgeWithRegex(String json, int age) throws InterruptedException {
+    public Person changeAge(Person person, int age) throws InterruptedException {
 
         useDelay();
         useErrorRate();
 
-        return replaceAge(json, age);
+        Person result = replaceAge(person, age);
+
+        sendMessageToKafka(result);
+
+        return result;
     }
 
     public void setDelay(int delayMsParam) {
@@ -32,8 +41,18 @@ public class JsonService {
                 "errorRate: " + errorRate;
     }
 
-    private String replaceAge(String json, int age) {
+    public void reset() {
+        delayMs = 0;
+        errorRate = 0.0;
+    }
+
+    private String replaceAgeRegex(String json, int age) {
         return json.replaceFirst("\"age\"(\\s*):(\\s*)\\d+", "\"age\"$1:$2" + age);
+    }
+
+    private Person replaceAge(Person person, int age) {
+        person.setAge(age);
+        return person;
     }
 
     private void useDelay() throws InterruptedException {
@@ -49,9 +68,8 @@ public class JsonService {
             );
         }
     }
-
-    public void reset() {
-        delayMs = 0;
-        errorRate = 0.0;
+    private void sendMessageToKafka(Person person){
+        kafkaProducerService.sendMessage("JsonTopic", person);
     }
+
 }

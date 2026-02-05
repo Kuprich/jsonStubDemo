@@ -1,6 +1,7 @@
 package com.example.rest_stub_service.controller;
 
 
+import com.example.rest_stub_service.model.Person;
 import com.example.rest_stub_service.service.JsonService;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -18,20 +19,34 @@ public class MainController {
     JsonService jsonService;
 
 
+//    @PostMapping("/processJson")
+//    public ResponseEntity<String> processJson(@RequestBody String json,
+//                                              @RequestParam(required = false, defaultValue = "96") Integer age) throws InterruptedException {
+//        try {
+//
+//            String result = jsonService.changeAge(json, age);
+//            return ResponseEntity.ok(result);
+//
+//        } catch (RuntimeException e) {
+//            return ResponseEntity
+//                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                    .body("{\"error\": \"" + e.getMessage() + "\"}");
+//        }
+//    }
+
     @PostMapping("/processJson")
-    public ResponseEntity<String> processJson(@RequestBody String json,
+    public ResponseEntity<Person> processJson(@RequestBody Person person,
                                               @RequestParam(required = false, defaultValue = "96") Integer age) throws InterruptedException {
         try {
-
-            String result = jsonService.changeAgeWithRegex(json, age);
+            Person result = jsonService.changeAge(person, age);
             return ResponseEntity.ok(result);
 
-        } catch (RuntimeException e) {
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("{\"error\": \"" + e.getMessage() + "\"}");
+        } catch (RuntimeException e){
+            throw e;
         }
     }
+
+
 
     @PostMapping("/setDelay")
     public ResponseEntity<String> setDelay(

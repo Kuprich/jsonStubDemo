@@ -9,5 +9,4 @@ public class RestStubServiceApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(RestStubServiceApplication.class, args);
 	}
-
 }
