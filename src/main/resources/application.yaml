@@ -9,4 +9,8 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-
+  datasource:
+    url: jdbc:postgresql://localhost:5432/testDb
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver

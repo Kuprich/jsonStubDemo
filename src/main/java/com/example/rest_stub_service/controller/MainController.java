@@ -16,23 +16,8 @@ import org.springframework.web.bind.annotation.*;
 public class MainController {
 
     @Autowired
-    JsonService jsonService;
+    private JsonService jsonService;
 
-
-//    @PostMapping("/processJson")
-//    public ResponseEntity<String> processJson(@RequestBody String json,
-//                                              @RequestParam(required = false, defaultValue = "96") Integer age) throws InterruptedException {
-//        try {
-//
-//            String result = jsonService.changeAge(json, age);
-//            return ResponseEntity.ok(result);
-//
-//        } catch (RuntimeException e) {
-//            return ResponseEntity
-//                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
-//                    .body("{\"error\": \"" + e.getMessage() + "\"}");
-//        }
-//    }
 
     @PostMapping("/processJson")
     public ResponseEntity<Person> processJson(@RequestBody Person person,
@@ -46,7 +31,10 @@ public class MainController {
         }
     }
 
-
+    @PostMapping("/processJsonDB")
+    public ResponseEntity<Person> processJson(@RequestBody Person person) {
+        return ResponseEntity.ok(jsonService.changeAgeDBVersion(person));
+    }
 
     @PostMapping("/setDelay")
     public ResponseEntity<String> setDelay(

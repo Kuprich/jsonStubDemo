@@ -2,6 +2,8 @@ package com.example.rest_stub_service.service;
 
 
 import com.example.rest_stub_service.model.Person;
+import com.example.rest_stub_service.repository.PersonEntity;
+import com.example.rest_stub_service.repository.PersonRepository;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -12,6 +14,9 @@ public class JsonService {
 
     @Autowired
     private KafkaProducerService kafkaProducerService;
+
+    @Autowired
+    private PersonEntityService personEntityService;
 
     private static volatile int delayMs = 0;
     private static volatile double errorRate = 0.0;
@@ -26,6 +31,12 @@ public class JsonService {
         sendMessageToKafka(result);
 
         return result;
+    }
+
+    public Person changeAgeDBVersion(Person person) {
+        PersonEntity entity = personEntityService.findFirstByName(person.getName());
+        person.setAge(entity.getAge());
+        return person;
     }
 
     public void setDelay(int delayMsParam) {
